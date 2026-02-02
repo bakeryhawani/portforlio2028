@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DANIEL_OTIENO // SYSTEM_ARCHITECT</title>
+    <style>
+        :root {
+            --bg: #030303;
+            --accent: #ff003c;
+            --text: #ffffff;
+            --font: 'JetBrains Mono', monospace;
+            --secondary: #00f3ff;
+            --mpesa: #49aa19;
+            --crypto: #f7931a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        body { 
+            background: var(--bg); color: var(--text); font-family: var(--font); 
+            overflow-x: hidden; scrollbar-width: none;
+        }
+        
+        /* 3D Neural Canvas */
+        canvas { position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        /* Animated Cursor */
+        .cursor-ring {
+            width: 40px; height: 40px; border: 1px solid var(--accent);
+            position: fixed; pointer-events: none; z-index: 9999;
+            border-radius: 50%; transition: transform 0.15s cubic-bezier(0.23, 1, 0.32, 1);
+            mix-blend-mode: difference;
+        }
+
+        /* Floating Nav */
+        .uplink-nav {
+            position: fixed; right: 40px; top: 50%; transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 20px; z-index: 100;
+        }
+        .uplink-link {
+            writing-mode: vertical-rl; text-decoration: none; color: #444;
+            font-size: 10px; letter-spacing: 5px; transition: 0.3s;
+            padding: 15px 0; border-right: 1px solid #222;
+        }
+        .uplink-link:hover { color: var(--accent); border-right: 1px solid var(--accent); transform: scale(1.1); }
+
+        /* Main Layout */
+        section { min-height: 100vh; display: flex; align-items: center; padding: 0 10%; position: relative; z-index: 10; }
+        .hero-name { 
+            font-size: clamp(4rem, 12vw, 9rem); font-weight: 900; line-height: 0.8; 
+            animation: glitch-skew 4s infinite linear alternate-reverse;
+        }
+
+        /* Skill Nodes with Magnetic Animation */
+        .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 40px; }
+        .skill-node {
+            background: rgba(255,255,255,0.02); padding: 25px; border: 1px solid #111;
+            transition: 0.4s; position: relative; overflow: hidden;
+        }
+        .skill-node:hover { border-color: var(--secondary); transform: translateY(-10px); background: rgba(0, 243, 255, 0.05); }
+        .skill-node::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: 0.5s;
+        }
+        .skill-node:hover::after { left: 100%; }
+
+        /* Payment Center */
+        .donation-center { margin-top: 50px; display: flex; gap: 15px; flex-wrap: wrap; }
+        .btn-pay {
+            padding: 18px 35px; border: 1px solid transparent; font-family: var(--font); font-weight: bold;
+            text-transform: uppercase; letter-spacing: 2px; transition: 0.3s; cursor: pointer;
+        }
+        .btn-mpesa { background: var(--mpesa); color: white; }
+        .btn-crypto { background: transparent; color: var(--crypto); border-color: var(--crypto); }
+        .btn-pay:hover { filter: brightness(1.2); box-shadow: 0 0 20px rgba(255,255,255,0.1); }
+
+        /* Crypto Modal */
+        #modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.98); 
+            display: none; align-items: center; justify-content: center; z-index: 10000;
+        }
+        .modal-box { 
+            background: #080808; padding: 40px; border: 1px solid var(--crypto); 
+            text-align: center; max-width: 500px; width: 90%;
+            animation: modal-slide 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-2deg); }
+            40% { transform: skew(3deg); }
+            100% { transform: skew(0deg); }
+        }
+        @keyframes modal-slide { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .terminal-text { font-size: 12px; color: #0f0; margin-top: 10px; font-weight: 300; }
+    </style>
+</head>
+<body>
+
+    <canvas id="neural-canvas"></canvas>
+    <div class="cursor-ring" id="cursor"></div>
+
+    <nav class="uplink-nav">
+        <a href="https://t.me/volatilitymindster12345678" target="_blank" class="uplink-link">TELEGRAM</a>
+        <a href="https://wa.me/254791564915" target="_blank" class="uplink-link">WHATSAPP</a>
+        <a href="https://youtube.com/@PythonAutomator" target="_blank" class="uplink-link">YOUTUBE</a>
+    </nav>
+
+    <div id="modal">
+        <div class="modal-box">
+            <h2 id="m-title" style="color: var(--crypto); letter-spacing: 5px;">PROTOCOL_INIT</h2>
+            <div id="m-addr" style="background:#000; padding:20px; margin:20px 0; border:1px dashed #333; font-size:12px; word-break:break-all; color: var(--secondary);"></div>
+            <button class="btn-pay" style="background:var(--crypto); color:#000; width:100%" onclick="copyAddr()">COPY_TO_CLIPBOARD</button>
+            <p onclick="closeM()" style="margin-top:20px; font-size:10px; cursor:pointer; opacity:0.5;">[ DISCONNECT ]</p>
+        </div>
+    </div>
+
+    <main>
+        <section>
+            <div class="hero-info">
+                <div style="color: var(--accent); letter-spacing: 8px; margin-bottom: 20px;">CORE_IDENTITY_v.2026</div>
+                <h1 class="hero-name">DANIEL<br><span style="color:var(--accent)">OTIENO</span></h1>
+                <p class="terminal-text">> SEC_ARCHITECT | DEV_MASTER | MEDIA_PRODUCER</p>
+
+                <div class="skill-grid">
+                    <div class="skill-node">
+                        <h4>SOFTWARE_DEV</h4>
+                        <p>High-stakes logic and deployment.</p>
+                    </div>
+                    <div class="skill-node">
+                        <h4>VIDEO_EDITING</h4>
+                        <p>Advanced media storytelling & VFX.</p>
+                    </div>
+                    <div class="skill-node">
+                        <h4>CYBER_SECURITY</h4>
+                        <p>High-demand 2026 vulnerability mentorship.</p>
+                    </div>
+                    <div class="skill-node">
+                        <h4>AI_INTERGRATION</h4>
+                        <p>Agentic workflows and LLM fine-tuning.</p>
+                    </div>
+                    <div class="skill-node">
+                        <h4>CLOUD-ARCH</h4>
+                        <p>Serverless scaling and secure CI/CD pipelines</p>
+                    </div>
+                    <div class="skill-node">
+                        <h4>UI/UX_ENG</h4>
+                        <p>Immersive interphaces and motion design systems.</p>
+                    </div>
+                    <div class="skill-node">
+                        <h4>DATA_RECON</h4>
+                        <p>Forensic data analysis and pattern recognition.</p>
+                    </div>
+                    <div class="skill-node">
+    <h4>DEVOPS_FORGE</h4>
+    <p>Infrastructure as Code (Terraform) and Kubernetes orchestration.</p>
+</div>
+
+<div class="skill-node">
+    <h4>EDGE_COMPUTING</h4>
+    <p>Deploying low-latency logic at the network edge via Cloudflare/Vercel.</p>
+</div>
+
+<div class="skill-node">
+    <h4>DATABASE_ZEN</h4>
+    <p>Optimizing ACID compliance, NoSQL scaling, and vector indexing.</p>
+</div>
+<div class="skill-node">
+    <h4>WEB_ASSEMBLY</h4>
+    <p>Running high-performance C++/Rust logic directly in the browser.</p>
+</div>
+
+<div class="skill-node">
+    <h4>ACCESSIBILITY_v3</h4>
+    <p>WCAG 2.2 compliance and screen-reader optimized architecture.</p>
+</div>
+
+<div class="skill-node">
+    <h4>WEB_3_GL</h4>
+    <p>Hardware-accelerated 3D rendering and shader programming.</p>
+</div>
+<div class="skill-node">
+    <h4>API_ORCHESTRATION</h4>
+    <p>Designing robust GraphQL federations and Webhook mesh systems.</p>
+</div>
+
+<div class="skill-node">
+    <h4>ZERO_TRUST_SEC</h4>
+    <p>Identity-first security protocols and multi-layer encryption.</p>
+</div>
+<div class="skill-node">
+    <h4>SYSTEM_DESIGN</h4>
+    <p>Architecting distributed systems for 99.99% uptime and reliability.</p>
+</div>
+
+<div class="skill-node">
+    <h4>AGILE_STRATEGY</h4>
+    <p>Rapid prototyping, sprint leadership, and product lifecycle management.</p>
+</div>
+                    
+                </div>
+
+                <div class="donation-center">
+                    <button class="btn-pay btn-mpesa" onclick="window.open('https://t.me/volatilitymindster12345678')">DONATE_VIA_MPESA</button>
+                    <button class="btn-pay btn-crypto" onclick="openM('USDT_TRC20', 'whats app or mpesa 0791564915')">USDT</button><br>
+                    <br><button class="btn-pay btn-mpesa" onclick="window.open('https://wa.me/254791564915')">HIRE</button><br>
+                    
+                </div><br><br>
+            </div><br>
+        </section>
+        <section id="projects">
+        <h2>Expertise</h2>
+        <div class="btn-pay btn-crypto">
+            <div class="btn-pay btn-crypto">
+                <i class="fas fa-robot"></i>
+                <h3>Web Development</h3><br>
+                <p>Building responsive, accessible, and performant front-end interfaces and robust back-end APIs.</p>
+                <div class="skill-node">
+                    <span>HTML5</span> <span>CSS3</span> <span>JavaScript</span> <span>React</span> <span>Node.js</span>
+                </div>
+            </div><br>
+
+            <div class="btn-pay btn-crypto">
+                <i class="fas fa-robot"></i>
+                <h3>Automation</h3><br>
+                <p>Automating repetitive tasks, browser activities, and data processing pipelines using Python.</p>
+                <div class="skill-node">
+                    <span>Python</span> <span>Selenium</span> <span>Puppeteer</span> <span>Requests</span> <span>Cron</span> <span>Playwright</span>
+                </div>
+            </div><br>
+
+            <div class="btn-pay btn-crypto">
+                <i class="fas fa-database"></i>
+                <h3>DevOps & DB</h3>
+                <p>Managing databases and deploying scripts to cloud environments for 24/7 execution.</p>
+                <div class="skill-node">
+                    <span>PostgreSQL</span> <span>MongoDB</span> <span>Docker</span> <span>Git</span> <span>AWS</span>
+                </div>
+            </div><br>
+
+            <div class="btn-pay btn-crypto">
+            <div class="skill-card">
+                <i class="fas fa-code"></i>
+                <h3>Machine Learning</h3>
+                <p>Building responsive, accessible, and performant front-end interfaces and robust back-end APIs.</p>
+                <div class="skill-node">
+                    <span>Tensorflow</span> <span>Random Forest</span> <span>reinforcement learning</span> <span>supervised learning</span> <span>unsupervised</span>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+        <section id="contact">
+        <div class="btn-pay btn-crypto">
+            <h2>Get In Touch</h2>
+            <p>I'm currently looking for new opportunities or interesting automation projects. Whether you have a question or just want to say hi, my inbox is open!</p>
+            <a href="mailto:your.666dandollar@gmail.com.com" class="btn">Say Hello</a>
+            
+            <div style="margin-top: 3rem; font-size: 1.5rem;">
+                <a href="#" style="color: var(--text-dim); margin: 0 15px;"><i class="fab fa-github"></i></a>
+                <a href="#" style="color: var(--text-dim); margin: 0 15px;"><i class="fab fa-linkedin"></i></a>
+                <a href="#" style="color: var(--text-dim); margin: 0 15px;"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+    </section>
+    <section id="projects">
+        <h2>Featured Work</h2>
+        <div class="btn-pay btn-crypto">
+            <!-- Project 1 -->
+            <div class="project-card">
+                <div class="project-info">
+                    <div style="font-size: 0.8rem; color: var(--accent-color); font-family: 'Fira Code'; margin-bottom: 0.5rem;">Web Application</div>
+                    <h3>E-Commerce Dashboard</h3>
+                    <p>A full-stack dashboard featuring real-time inventory tracking and sales analytics.</p>
+                    <a href="#" class="project-link"><i class="fab fa-github"></i> View Code</a>
+                </div>
+            </div><br><br>
+
+            <!-- Project 2 -->
+            <div class="project-card">
+                <div class="project-info">
+                    <div style="font-size: 0.8rem; color: var(--accent-color); font-family: 'Fira Code'; margin-bottom: 0.5rem;">Automation</div>
+                    <h3>Social Media Bot</h3>
+                    <p>Python script using Selenium to automate posting and engagement across multiple platforms.</p>
+                    <a href="#" class="project-link"><i class="fab fa-github"></i> View Code</a>
+                </div>
+            </div><br><br>
+
+            <!-- Project 3 -->
+            <div class="project-card">
+                <div class="project-info">
+                    <div style="font-size: 0.8rem; color: var(--accent-color); font-family: 'Fira Code'; margin-bottom: 0.5rem;">Data Tool</div>
+                    <h3>Auto-Scraper Pro</h3>
+                    <p>An automated tool that scrapes real estate data and sends daily email summaries.</p>
+                    <a href="#" class="project-link"><i class="fab fa-github"></i> View Code</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <script>
+        // --- 3D NEURAL CORE ---
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h, time = 0;
+
+        const init = () => {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', init);
+        init();
+
+        const points = [];
+        for(let i=0; i<400; i++) {
+            points.push({
+                x: (Math.random() - 0.5) * 600,
+                y: (Math.random() - 0.5) * 600,
+                z: (Math.random() - 0.5) * 600,
+                ox: (Math.random() - 0.5) * 600,
+                oy: (Math.random() - 0.5) * 600
+            });
+        }
+
+        const project = (x, y, z) => {
+            let scale = 700 / (700 + z);
+            return { x: x * scale + w/2, y: y * scale + h/2, s: scale };
+        }
+
+        const render = () => {
+            ctx.fillStyle = 'rgba(3, 3, 3, 0.15)';
+            ctx.fillRect(0, 0, w, h);
+            time += 0.005;
+
+            points.forEach((p, i) => {
+                // Rotate
+                let x = p.x * Math.cos(time) - p.z * Math.sin(time);
+                let z = p.x * Math.sin(time) + p.z * Math.cos(time);
+                let y = p.y * Math.cos(time * 0.5) - z * Math.sin(time * 0.5);
+                
+                let proj = project(x, y, z);
+                let alpha = (z + 300) / 600;
+
+                ctx.fillStyle = i % 10 === 0 ? `rgba(0, 243, 255, ${alpha})` : `rgba(255, 0, 61, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(proj.x, proj.y, proj.s * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                if(alpha > 0.8 && i % 20 === 0) {
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.1})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(proj.x, proj.y);
+                    ctx.lineTo(w/2, h/2);
+                    ctx.stroke();
+                }
+            });
+            requestAnimationFrame(render);
+        }
+        render();
+
+        // --- CURSOR & UI ---
+        const cursor = document.getElementById('cursor');
+        window.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        const openM = (t, a) => {
+            document.getElementById('m-title').innerText = t;
+            document.getElementById('m-addr').innerText = a;
+            document.getElementById('modal').style.display = 'flex';
+        }
+        const closeM = () => document.getElementById('modal').style.display = 'none';
+        const copyAddr = () => {
+            navigator.clipboard.writeText(document.getElementById('m-addr').innerText);
+            alert("ENCRYPTED_ADDRESS_COPIED");
+        }
+    </script>
+    
+</body>
